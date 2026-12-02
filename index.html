@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Drone Show</title>
+<meta name="description" content="Put any face and name in the sky: a drone light show made from your photo. Free, and the photo never leaves your phone.">
+<meta name="theme-color" content="#05040B">
+<link rel="icon" href="icon.svg">
+<style>
+/* A night sky over a city: deep navy, a purple glow on the horizon, warm drone lights. */
+:root { --ink: #F4EEFF; --soft: #B7AECF; --card: rgba(16, 12, 30, .78); --line: rgba(255, 255, 255, .12); --warm: #FFD9B5; --pink: #FF6FA5; }
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: #05040B; color: var(--ink); font: 16px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; overflow: hidden; }
+#sky { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+.vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+#start { position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(420px, calc(100% - 32px)); max-height: calc(100% - 32px); overflow: auto;
+  background: var(--card); border: 1px solid var(--line); border-radius: 24px; padding: 24px 22px 18px; backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); box-shadow: 0 20px 60px rgba(0, 0, 0, .5); }
+#start[hidden], #controls[hidden] { display: none; }
+.brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 18px; letter-spacing: .2px; }
+.brand img { width: 30px; height: 30px; }
+h1 { font-size: 27px; line-height: 1.15; margin: 16px 0 8px; letter-spacing: -.3px; }
+.sub { color: var(--soft); margin: 0 0 18px; font-size: 15px; }
+.big { display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; min-height: 54px; border-radius: 16px; border: 1.5px dashed rgba(255, 217, 181, .55); color: var(--warm);
+  font-weight: 700; font-size: 17px; cursor: pointer; background: rgba(255, 217, 181, .06); }
+.big svg { width: 22px; height: 22px; }
+#photoRow { display: flex; align-items: center; gap: 12px; margin-top: 12px; }
+#photoRow[hidden] { display: none; }
+#thumb { width: 56px; height: 56px; object-fit: cover; border-radius: 12px; border: 1px solid var(--line); }
+#photoRow span { flex: 1; color: var(--soft); font-size: 14px; }
+.x { border: 0; background: rgba(255, 255, 255, .08); color: var(--ink); width: 36px; height: 36px; border-radius: 50%; font-size: 16px; cursor: pointer; }
+label.f { display: block; font-size: 13px; color: var(--soft); margin: 16px 0 6px; }
+#name { width: 100%; height: 50px; border-radius: 14px; border: 1px solid var(--line); background: rgba(255, 255, 255, .06); color: var(--ink); font: 600 18px/1 inherit; padding: 0 14px; letter-spacing: 1px; text-transform: uppercase; }
+#name::placeholder { text-transform: none; letter-spacing: 0; color: #7E7698; font-weight: 400; }
+#go { margin-top: 16px; width: 100%; height: 56px; border: 0; border-radius: 16px; background: linear-gradient(90deg, #FF6FA5, #FF9A66); color: #1A0B12; font-weight: 800; font-size: 18px; cursor: pointer; }
+#go:disabled { opacity: .55; cursor: default; }
+.link { display: block; margin: 12px auto 0; border: 0; background: none; color: var(--warm); font: 600 15px/1.4 inherit; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+#status { min-height: 20px; margin: 12px 0 0; font-size: 14px; color: var(--warm); text-align: center; }
+#status.bad { color: #FF8F9E; }
+.small { color: #8C84A6; font-size: 12.5px; margin: 14px 0 0; text-align: center; }
+#controls { position: fixed; left: 50%; bottom: max(18px, env(safe-area-inset-bottom)); transform: translateX(-50%); display: flex; gap: 8px; padding: 8px; border-radius: 18px;
+  background: rgba(16, 12, 30, .7); border: 1px solid var(--line); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); transition: opacity .4s; }
+#controls.hide { opacity: 0; pointer-events: none; }
+#controls button, #controls a { border: 0; border-radius: 12px; background: rgba(255, 255, 255, .08); color: var(--ink); font: 700 14px/1 inherit; padding: 12px 14px; cursor: pointer; white-space: nowrap; text-decoration: none; }
+#controls #save { background: linear-gradient(90deg, #FF6FA5, #FF9A66); color: #1A0B12; }
+body.showing { cursor: none; }
+body.showing.pointer { cursor: default; }
+#rec { position: fixed; top: max(14px, env(safe-area-inset-top)); left: 50%; transform: translateX(-50%); background: rgba(200, 20, 50, .85); color: #fff; font: 700 13px/1 inherit; padding: 8px 12px; border-radius: 99px; }
+#rec[hidden] { display: none; }
+</style>
+</head>
+<body>
+<canvas id="sky"></canvas>
+<main id="start">
+  <div class="brand"><img src="icon.svg" alt="">Drone Show</div>
+  <h1>Put any face and name in the sky.</h1>
+  <p class="sub">A drone light show made from a photo. Free, and the photo never leaves your phone.</p>
+  <label class="big" for="file"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="m21 15-5-5L5 21"/></svg>Pick a photo</label>
+  <input id="file" class="vh" type="file" accept="image/*">
+  <div id="photoRow" hidden><img id="thumb" alt=""><span>A clear, front-facing photo works best.</span><button class="x" id="clear" type="button" aria-label="Remove the photo">✕</button></div>
+  <label class="f" for="name">Name in the sky (optional)</label>
+  <input id="name" maxlength="14" autocomplete="off" placeholder="e.g. Aarav, Happy B'day">
+  <button id="go" type="button">Start the show</button>
+  <button class="link" id="heart" type="button">No photo? A heart instead</button>
+  <p id="status" role="status"></p>
+  <p class="small">The first show downloads the face reader once (about 13 MB). After that it's quick.</p>
+</main>
+<div id="controls" hidden>
+  <button id="replay" type="button">↺ Replay</button>
+  <button id="save" type="button">⬇ Save video</button>
+  <button id="again" type="button">New show</button>
+  <button id="fs" type="button" aria-label="Full screen">⛶</button>
+</div>
+<div id="rec" hidden>● Recording the show…</div>
+<script type="module" src="app.js"></script>
+</body>
+</html>
