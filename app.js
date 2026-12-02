@@ -90,7 +90,8 @@ $('save').onclick = () => {
   const stopAt = () => { if (show.t >= T.end + 0.8) rec && rec.state === 'recording' && rec.stop(); else requestAnimationFrame(stopAt); }; requestAnimationFrame(stopAt);
 };
 
-// ?heart=1&name=X starts straight away (testing)
+// ?heart=1&name=X starts straight away (testing); ?fast=1 plays the build-up faster (filming)
 const q = new URLSearchParams(location.search);
+if (q.get('fast')) show.fast = q.get('fast') === '1' ? 1.85 : Math.min(3, Math.max(1, +q.get('fast') || 1));   // ?fast=1: the reel's pace (face in ~5.6 s)
 if (q.get('name')) $('name').value = q.get('name');
 if (q.get('heart')) start(true);

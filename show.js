@@ -143,7 +143,10 @@ export class Show {
   _tick(now) {
     requestAnimationFrame(this._tick);
     if (this.manual) return;
-    if (this.playing) { this.t += Math.min(0.05, (now - (this._last || now)) / 1000) * this.speed; }
+    if (this.playing) {   // fast (for filming the reel): the build-up at the reference's pace, easing back to real time as the face lands
+      const f = this.fast || 1, sp = this.t < T.flash - 1.2 ? f : this.t < T.flash ? lerp(f, 1, (this.t - T.flash + 1.2) / 1.2) : 1;
+      this.t += Math.min(0.05, (now - (this._last || now)) / 1000) * this.speed * sp;
+    }
     this._last = now; this.draw(this.t);
     if (this.playing && !this.ended && this.t >= T.end) { this.ended = true; this.onend && this.onend(); }
   }
